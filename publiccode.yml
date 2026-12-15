@@ -1,0 +1,38 @@
+publiccodeYmlVersion: 0.5.0
+name: jme-context-service-example
+applicationSuite: JME
+softwareVersion: 0.0.1
+releaseDate: 2026-12-15
+url: "https://github.com/jme-admin-ch/jme-context-service-example.git"
+landingURL: "https://github.com/jme-admin-ch/jme"
+platforms:
+  - web
+categories:
+  - application-development
+developmentStatus: development
+softwareType: standalone/backend
+organisation:
+  uri: https://ld.admin.ch/office/V.1.7
+  name: Federal Office of Information Technology, Systems and Telecommunication
+description:
+  en:
+    localisedName: jme-context-service-example
+    shortDescription: Run a local jEAP Context Service to index and search public Git repositories.
+    longDescription: >
+      This example runs the Context Service and an OAuth mock on loopback with PostgreSQL
+      and pgvector. Two public Git repositories demonstrate how to index source code and
+      documentation, check indexing progress and search the result through MCP.
+    features:
+      - Start indexing over REST with a dedicated OAuth client
+      - Search code and documentation by corpus over MCP
+legal:
+  license: Apache-2.0
+maintenance:
+  type: internal
+  contacts:
+    - name: Federal Office of Information Technology, Systems and Telecommunication FOITT
+      email: jeap-community@bit.admin.ch
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - en

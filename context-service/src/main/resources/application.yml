@@ -1,0 +1,32 @@
+server:
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: jme-context-service-example
+  datasource:
+    url: jdbc:postgresql://localhost:5432/indexing
+    username: indexing
+    password: indexing
+
+jeap:
+  security:
+    oauth2:
+      resourceserver:
+        system-name: tutorial
+        strict-audience-validation: true
+        resource-id: http://localhost:8080/mcp
+        authorization-server:
+          issuer: http://localhost:8180
+  mcp:
+    security:
+      anonymous-access: false
+      resource-uri: http://localhost:8080/mcp
+  context:
+    repositories:
+      - id: jeap-crypto
+        corpus: libraries
+        uri: https://github.com/jeap-admin-ch/jeap-crypto.git
+      - id: jeap
+        corpus: documentation
+        uri: https://github.com/jeap-admin-ch/jeap.git

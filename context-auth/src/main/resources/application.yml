@@ -1,0 +1,22 @@
+server:
+  address: 127.0.0.1
+  port: 8180
+
+mockserver:
+  base-url: http://localhost:8180
+
+oauth-mock-data:
+  clients:
+    - client-id: context-reader
+      client-secret: "{noop}local-reader"
+      context: SYS
+      audience: [ "http://localhost:8080/mcp" ]
+      userroles:
+        - "tutorial_@contextrepositories_#read"
+        - "tutorial_@contextindex_#read"
+    - client-id: context-indexer
+      client-secret: "{noop}local-indexer"
+      context: SYS
+      audience: [ "http://localhost:8080/mcp" ]
+      userroles:
+        - "tutorial_@contextrepositories_#index"
