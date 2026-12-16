@@ -28,3 +28,5 @@ jobs:
           ./mvnw -B -ntp versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false
           ./mvnw -B -ntp -Dmaven.test.skip=true install
       - run: ./mvnw -B -ntp verify
+      - name: Verify local indexing and MCP search
+        run: ./scripts/smoke-test.sh

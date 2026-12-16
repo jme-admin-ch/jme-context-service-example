@@ -16,6 +16,8 @@ git clone --depth 1 --branch v0.1.0 https://github.com/jeap-admin-ch/jeap-contex
 ./mvnw verify
 ```
 
+After building, run `./scripts/smoke-test.sh` to verify OAuth roles, indexing and MCP search using a local Git fixture. The test needs Bash, free ports 5432, 8080 and 8180, and the tools listed above. It starts its own database and removes its test volume when it finishes.
+
 ## Run locally
 
 Start the database, then run each application in its own terminal.

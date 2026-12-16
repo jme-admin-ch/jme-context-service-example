@@ -26,7 +26,7 @@ jeap:
     repositories:
       - id: jeap-crypto
         corpus: libraries
-        uri: https://github.com/jeap-admin-ch/jeap-crypto.git
+        uri: ${example.crypto-uri:https://github.com/jeap-admin-ch/jeap-crypto.git}
       - id: jeap
         corpus: documentation
         uri: https://github.com/jeap-admin-ch/jeap.git
