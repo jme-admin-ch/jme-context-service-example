@@ -1,42 +1,71 @@
-# JME Context Service example
+# jme-context-service-example
 
-Index two public Git repositories and search them over MCP. The example runs the jEAP Context Service 0.1.0, a local OAuth mock and PostgreSQL 17 with pgvector. All three listen on loopback. You need Java 25, Docker Compose, Git, curl and jq.
+This example uses jEAP Context Service 0.1.0 to index two public Git repositories and search them over the Model Context Protocol (MCP). The `libraries` corpus contains the source code of `jeap-crypto`. The `documentation` corpus contains the jEAP documentation from `jeap`. You can find both repository URLs and their corpus assignments in the [Context Service configuration](context-service/src/main/resources/application.yml).
+
+| Component | Local port | Purpose |
+| --- | ---: | --- |
+| [context-service](context-service) | 8080 | Indexes repositories through the REST API and exposes search tools at `/mcp`. |
+| [context-auth](context-auth/src/main/resources/application.yml) | 8180 | Issues separate OAuth tokens for indexing and reading. |
+| [PostgreSQL with pgvector](compose.yaml) | 5432 | Stores the index and embeddings. |
+
+## Prerequisites
+
+Use JDK 25, Docker with Compose, Git, curl and jq. All three ports in the table must be available. Run the commands below from the repository root.
 
 ## Build
 
-If your Maven repository already provides `ch.admin.bit.jeap:jeap-context-service-instance:0.1.0`, build the example with `./mvnw verify`. Otherwise, build and install the release from the [jEAP Context Service source repository](https://github.com/jeap-admin-ch/jeap-context-service). Run the following commands from the example directory using the release tag `v0.1.0`.
+Build both applications with the Maven wrapper.
+
+```sh
+./mvnw verify
+```
+
+If Maven cannot resolve `ch.admin.bit.jeap:jeap-context-service-instance:0.1.0`, install the tagged release from the [Context Service source repository](https://github.com/jeap-admin-ch/jeap-context-service), then repeat the build.
 
 ```sh
 git clone --depth 1 --branch v0.1.0 https://github.com/jeap-admin-ch/jeap-context-service.git ../jeap-context-service-v0.1.0
 (
-  cd ../jeap-context-service-v0.1.0
+  cd ../jeap-context-service-v0.1.0 &&
   ./mvnw -B -ntp versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false &&
-    ./mvnw -B -ntp -Dmaven.test.skip=true install
-)
-./mvnw verify
+  ./mvnw -B -ntp -Dmaven.test.skip=true install
+) && ./mvnw verify
 ```
 
-After building, run `./scripts/smoke-test.sh` to verify OAuth roles, indexing and MCP search using a local Git fixture. The test needs Bash, free ports 5432, 8080 and 8180, and the tools listed above. It starts its own database and removes its test volume when it finishes.
+## Tests
 
-## Run locally
+After the build, run the smoke test with Bash before starting the services manually.
 
-Start the database, then run each application in its own terminal.
+```sh
+./scripts/smoke-test.sh
+```
+
+The test starts both applications and a fresh database. It verifies that the reader gets HTTP 403 when starting an index run, that the indexer can index a local Git fixture, and that an MCP search returns the expected file. It removes its test database when it finishes.
+
+## Run
+
+Start PostgreSQL and wait for it to become ready.
 
 ```sh
 docker compose up -d --wait
 ```
 
+Start the OAuth mock in one terminal and wait for it to start.
+
 ```sh
 ./mvnw -f context-auth/pom.xml spring-boot:run
 ```
+
+Start the Context Service in a second terminal.
 
 ```sh
 ./mvnw -f context-service/pom.xml spring-boot:run
 ```
 
-## Index and search
+## Try it
 
-The mock issues separate tokens for indexing and reading. These credentials are local demo fixtures.
+### Start indexing
+
+In a third terminal, get tokens for the two local demo clients. Start indexing as `context-indexer` and check progress as `context-reader`.
 
 ```sh
 token() {
@@ -53,6 +82,15 @@ curl -fsS -H "Authorization: Bearer $READER" http://localhost:8080/api/repositor
   | jq '.[] | {id, corpus, outcome: .status.lastRunOutcome, chunks: .status.active.chunks}'
 ```
 
-The POST returns HTTP 202. Repeat the GET until you see `INDEXED` or `UP_TO_DATE`. Connect a streamable HTTP MCP client to `http://localhost:8080/mcp` with the header `Authorization: Bearer <reader token>`. Call `get_statistics` with `{"corpus":"libraries"}` to see the indexed code, or with `{"corpus":"documentation"}` for the jEAP documentation.
+The POST returns HTTP 202. Repeat the GET until both repositories show `INDEXED` or `UP_TO_DATE` with a positive chunk count.
 
-Stop both Java processes with Ctrl+C and the database with `docker compose down`. Compose retains the index in the `context-data` volume for the next run.
+### Search a corpus
+
+Connect a Streamable HTTP MCP client to `http://localhost:8080/mcp`. Set the `Authorization` header to `Bearer` followed by a space and the value of `$READER`. Try these tool calls:
+
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `get_statistics` | `{"corpus":"documentation"}` | Index statistics for the jEAP documentation. |
+| `query_codebase` | `{"corpus":"libraries","query":"encrypt","limit":3}` | Up to three matching excerpts from `jeap-crypto`, with file paths. |
+
+Stop both Java processes with Ctrl+C and run `docker compose down`. The `context-data` volume retains the index for the next run.
