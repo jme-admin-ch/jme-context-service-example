@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-for port in 8080 8180; do
+for port in 5432 8080 8180; do
     if (: >"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
         echo "Port $port is already in use." >&2
         exit 1

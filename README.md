@@ -4,7 +4,7 @@ Index two public Git repositories and search them over MCP. The example runs the
 
 ## Build
 
-If your Maven repository already provides `ch.admin.bit.jeap:jeap-context-service-instance:0.1.0`, build the example with `./mvnw verify`. Otherwise, install that release from the public product mirror first. Run the following commands from the example directory once the product mirror has published tag `v0.1.0`.
+If your Maven repository already provides `ch.admin.bit.jeap:jeap-context-service-instance:0.1.0`, build the example with `./mvnw verify`. Otherwise, build and install the release from the [jEAP Context Service source repository](https://github.com/jeap-admin-ch/jeap-context-service). Run the following commands from the example directory using the release tag `v0.1.0`.
 
 ```sh
 git clone --depth 1 --branch v0.1.0 https://github.com/jeap-admin-ch/jeap-context-service.git ../jeap-context-service-v0.1.0
