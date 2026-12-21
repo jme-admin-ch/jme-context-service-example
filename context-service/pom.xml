@@ -6,13 +6,13 @@
     <parent>
         <groupId>ch.admin.bit.jeap</groupId>
         <artifactId>jeap-context-service-instance</artifactId>
-        <version>0.1.0</version>
+        <version>3.0.0</version>
         <relativePath/>
     </parent>
 
     <groupId>ch.admin.bit.jeap.jme</groupId>
     <artifactId>context-service</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 
     <url>https://github.com/jme-admin-ch/jme-context-service-example</url>
     <licenses>

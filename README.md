@@ -1,6 +1,6 @@
 # jme-context-service-example
 
-This example uses jEAP Context Service 0.1.0 to index two public Git repositories and search them over the Model Context Protocol (MCP). The `libraries` corpus contains the source code of `jeap-crypto`. The `documentation` corpus contains the jEAP documentation from `jeap`. You can find both repository URLs and their corpus assignments in the [Context Service configuration](context-service/src/main/resources/application.yml).
+This example uses jEAP Context Service 3.0.0 to index two public Git repositories and search them over the Model Context Protocol (MCP). The `libraries` corpus contains the source code of `jeap-crypto`. The `documentation` corpus contains the jEAP documentation from `jeap`. You can find both repository URLs and their corpus assignments in the [Context Service configuration](context-service/src/main/resources/application.yml).
 
 | Component | Local port | Purpose |
 | --- | ---: | --- |
@@ -20,13 +20,13 @@ Build both applications with the Maven wrapper.
 ./mvnw verify
 ```
 
-If Maven cannot resolve `ch.admin.bit.jeap:jeap-context-service-instance:0.1.0`, install the tagged release from the [Context Service source repository](https://github.com/jeap-admin-ch/jeap-context-service), then repeat the build.
+If Maven cannot resolve `ch.admin.bit.jeap:jeap-context-service-instance:3.0.0`, install the tagged release from the [Context Service source repository](https://github.com/jeap-admin-ch/jeap-context-service), then repeat the build.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/jeap-admin-ch/jeap-context-service.git ../jeap-context-service-v0.1.0
+git clone --depth 1 --branch v3.0.0 https://github.com/jeap-admin-ch/jeap-context-service.git ../jeap-context-service-v3.0.0
 (
-  cd ../jeap-context-service-v0.1.0 &&
-  ./mvnw -B -ntp versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false &&
+  cd ../jeap-context-service-v3.0.0 &&
+  ./mvnw -B -ntp versions:set -DnewVersion=3.0.0 -DgenerateBackupPoms=false &&
   ./mvnw -B -ntp -Dmaven.test.skip=true install
 ) && ./mvnw verify
 ```
@@ -40,6 +40,14 @@ After the build, run the smoke test with Bash before starting the services manua
 ```
 
 The test starts both applications and a fresh database. It verifies that the reader gets HTTP 403 when starting an index run, that the indexer can index a local Git fixture, and that an MCP search returns the expected file. It removes its test database when it finishes.
+
+To check the multilingual embedding model granite-embedding-107m-multilingual, run the multilingual test.
+
+```sh
+./scripts/multilingual-test.sh
+```
+
+The test takes the model from its Maven artifact `ch.admin.bit.jeap:jeap-embedding-model-granite-embedding-107m-multilingual` and unpacks it into `target/models`, as an instance unpacks it into an image layer of its own. It indexes an English and a German Git fixture with the default model, then restarts the Context Service with granite. It verifies that the switch embeds every file again, that the search tools name English and German, and that a German question finds the English content and an English question the German content. It prints the ranks both models give and removes its test database when it finishes.
 
 ## Run
 
